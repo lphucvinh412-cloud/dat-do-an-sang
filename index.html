@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -73,6 +73,16 @@
             font-size: 1.05rem;
             margin-bottom: 0.9rem;
             color: #1e293b;
+        }
+
+        .summary-note {
+            font-size: 0.85rem;
+            color: #0f766e;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            padding: 0.5rem 0.75rem;
+            border-radius: 10px;
+            margin-bottom: 0.85rem;
         }
 
         .category-header {
@@ -309,7 +319,7 @@
         <header>
             <div>
                 <h1>🍜 Đặt Đồ Ăn Sáng</h1>
-                <p style="font-size: 0.88rem; opacity: 0.9;">Chọn món xong bấm Gửi đơn (hoặc Copy gửi tin nhắn)</p>
+                <p style="font-size: 0.88rem; opacity: 0.9;">Chọn món xong bấm Gửi đơn (tự lưu bảng tổng hợp & gửi lên Sheet)</p>
             </div>
             <div class="deadline-badge" id="deadlineText">⏰ Chốt đơn: 08:00</div>
         </header>
@@ -340,12 +350,16 @@
         </div>
 
         <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; gap: 0.5rem; flex-wrap: wrap;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap;">
                 <h2 style="margin-bottom: 0;">2. Bảng tổng hợp đơn (<span id="orderCount">0</span> người)</h2>
-                <div style="display: flex; gap: 0.5rem;">
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                     <button class="btn btn-outline" id="copyAllBtn">📋 Copy toàn bộ để đặt</button>
                     <button class="btn btn-danger" id="clearAllBtn">Xoá hết</button>
                 </div>
+            </div>
+
+            <div class="summary-note">
+                📌 <strong>Lưu ý:</strong> Nếu đặt dùm ai thì nhớ ghi rõ tên người đó ở ô <strong>Tên của bạn</strong> hoặc thêm vào phần <strong>Ghi chú</strong> cho dễ phân biệt nhé!
             </div>
 
             <div class="order-list" id="orderList"></div>
@@ -482,6 +496,19 @@
             return `• ${order.name}: ${itemsText}${noteText} — ${formatMoney(order.total)}`;
         }
 
+        function saveToLocalSummary(current) {
+            orders.push({ id: Date.now(), ...current });
+            localStorage.setItem("classFoodOrders", JSON.stringify(orders));
+            renderOrders();
+        }
+
+        function resetForm() {
+            quantities = {};
+            document.getElementById("buyerName").value = "";
+            document.getElementById("buyerNote").value = "";
+            renderMenu();
+        }
+
         async function sendOrderToSheet(current) {
             const payload = {
                 name: current.name,
@@ -509,17 +536,15 @@
             btn.disabled = true;
             btn.textContent = "Đang gửi...";
 
+            saveToLocalSummary(current);
+
             try {
-                const ok = await sendOrderToSheet(current);
-                if (ok) {
-                    quantities = {};
-                    document.getElementById("buyerName").value = "";
-                    document.getElementById("buyerNote").value = "";
-                    renderMenu();
-                    showToast("Đã gửi đơn thành công!");
-                }
+                await sendOrderToSheet(current);
+                resetForm();
+                showToast("Đã gửi đơn lên Sheet & lưu bảng tổng hợp!");
             } catch (e) {
-                alert("Gửi lỗi rồi, bạn bấm Copy đơn rồi gửi tin nhắn thủ công nhé!");
+                resetForm();
+                showToast("Đã lưu bảng tổng hợp (gửi Sheet lỗi, có thể bấm Copy)!");
             } finally {
                 btn.disabled = false;
                 btn.textContent = "🚀 Gửi đơn";
@@ -535,20 +560,21 @@
             showToast("Đã copy đơn của bạn — dán gửi tin nhắn là xong!");
         });
 
-        document.getElementById("addOrderBtn").addEventListener("click", () => {
+        document.getElementById("addOrderBtn").addEventListener("click", async () => {
             const current = getCurrentSelection();
             if (!current.name) return alert("Bạn nhập tên trước nhé!");
             if (!current.items.length) return alert("Bạn chưa chọn món nào!");
 
-            orders.push({ id: Date.now(), ...current });
-            localStorage.setItem("classFoodOrders", JSON.stringify(orders));
+            saveToLocalSummary(current);
 
-            quantities = {};
-            document.getElementById("buyerName").value = "";
-            document.getElementById("buyerNote").value = "";
-            renderMenu();
-            renderOrders();
-            showToast("Đã thêm vào bảng tổng hợp!");
+            try {
+                await sendOrderToSheet(current);
+                resetForm();
+                showToast("Đã thêm bảng tổng hợp & gửi đơn lên Sheet!");
+            } catch (e) {
+                resetForm();
+                showToast("Đã thêm vào bảng tổng hợp!");
+            }
         });
 
         function removeOrder(id) {
@@ -589,7 +615,7 @@
             if (!orders.length) return alert("Chưa có đơn nào để copy!");
             const lines = orders.map(formatSingleOrderText);
             const grandTotal = orders.reduce((s, o) => s + o.total, 0);
-            const text = `DANH SÁCH ĐẶT ĐỒ ĂN SÁNG:\n${lines.join("\n")}\nTổng cộng: ${formatMoney(grandTotal)}`;
+            const text = `DANH SÁCH ĐẶT ĐỒ ĂN SÁNG:\\n${lines.join("\\n")}\\nTổng cộng: ${formatMoney(grandTotal)}`;
             navigator.clipboard.writeText(text);
             showToast("Đã copy toàn bộ danh sách chốt đơn!");
         });
