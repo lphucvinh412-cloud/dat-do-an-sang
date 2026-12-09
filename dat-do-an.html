@@ -224,12 +224,17 @@
             font-family: inherit;
         }
 
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .btn-primary {
             background: var(--primary);
             color: #ffffff;
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: var(--primary-hover);
         }
 
@@ -239,7 +244,7 @@
             color: var(--text);
         }
 
-        .btn-outline:hover {
+        .btn-outline:hover:not(:disabled) {
             border-color: var(--primary);
             color: var(--primary);
         }
@@ -304,7 +309,7 @@
         <header>
             <div>
                 <h1>🍜 Đặt Đồ Ăn Sáng</h1>
-                <p style="font-size: 0.88rem; opacity: 0.9;">Chọn món xong bấm copy gửi đơn hoặc thêm vào bảng tổng hợp</p>
+                <p style="font-size: 0.88rem; opacity: 0.9;">Chọn món xong bấm Gửi đơn (hoặc Copy gửi tin nhắn)</p>
             </div>
             <div class="deadline-badge" id="deadlineText">⏰ Chốt đơn: 08:00</div>
         </header>
@@ -327,8 +332,9 @@
             <div class="summary-bar">
                 <div class="total-price">Tạm tính: <span id="currentTotal">0đ</span></div>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <button class="btn btn-outline" id="copySingleBtn">📋 Copy đơn của tôi để gửi</button>
-                    <button class="btn btn-primary" id="addOrderBtn">+ Thêm vào bảng tổng hợp</button>
+                    <button class="btn btn-outline" id="copySingleBtn">📋 Copy đơn của tôi</button>
+                    <button class="btn btn-primary" id="submitRemoteBtn">🚀 Gửi đơn</button>
+                    <button class="btn btn-outline" id="addOrderBtn">+ Thêm vào bảng tổng hợp</button>
                 </div>
             </div>
         </div>
@@ -353,8 +359,9 @@
     <div class="toast" id="toast">Đã sao chép vào bộ nhớ tạm!</div>
 
     <script>
-        // ===== CHỈNH GIỜ CHỐT & MENU Ở ĐÂY =====
+        // ===== CHỈNH GIỜ CHỐT, WEBHOOK & MENU Ở ĐÂY =====
         const DEADLINE = "08:00";
+        const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxkDr2ikfg27T62Fn4LljbpAkliQDYyA3C8N2MptNCCubCZ7eeYCeGNtcOMWkWyhbZhcA/exec";
         const CATEGORY_NOTES = {
             "Ăn vặt đồng giá": "Quán Lạc Rang"
         };
@@ -384,7 +391,7 @@
             { id: 20, category: "Ăn vặt đồng giá", name: "Đậu hũ phô mai (3 viên)", price: 12000 },
             { id: 21, category: "Ăn vặt đồng giá", name: "Xúc xích", price: 12000 }
         ];
-        // =======================================
+        // =====================================================
 
         document.getElementById("deadlineText").textContent = `⏰ Chốt đơn: ${DEADLINE}`;
 
@@ -474,6 +481,50 @@
             const noteText = order.note ? ` (Ghi chú: ${order.note})` : "";
             return `• ${order.name}: ${itemsText}${noteText} — ${formatMoney(order.total)}`;
         }
+
+        async function sendOrderToSheet(current) {
+            const payload = {
+                name: current.name,
+                itemsText: current.items.map(formatItemLabel).join(", "),
+                note: current.note,
+                total: current.total
+            };
+
+            await fetch(WEBHOOK_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            });
+
+            return true;
+        }
+
+        document.getElementById("submitRemoteBtn").addEventListener("click", async () => {
+            const current = getCurrentSelection();
+            if (!current.name) return alert("Bạn nhập tên trước nhé!");
+            if (!current.items.length) return alert("Bạn chưa chọn món nào!");
+
+            const btn = document.getElementById("submitRemoteBtn");
+            btn.disabled = true;
+            btn.textContent = "Đang gửi...";
+
+            try {
+                const ok = await sendOrderToSheet(current);
+                if (ok) {
+                    quantities = {};
+                    document.getElementById("buyerName").value = "";
+                    document.getElementById("buyerNote").value = "";
+                    renderMenu();
+                    showToast("Đã gửi đơn thành công!");
+                }
+            } catch (e) {
+                alert("Gửi lỗi rồi, bạn bấm Copy đơn rồi gửi tin nhắn thủ công nhé!");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "🚀 Gửi đơn";
+            }
+        });
 
         document.getElementById("copySingleBtn").addEventListener("click", () => {
             const current = getCurrentSelection();
