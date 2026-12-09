@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt Đồ Ăn Sáng — Lớp Mình</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            padding: 1.4rem;
+            border-radius: 14px;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+        }
+
+        .deadline-badge {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .card h2 {
+            font-size: 1.05rem;
+            margin-bottom: 0.9rem;
+            color: #1e293b;
+        }
+
+        .category-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin: 1rem 0 0.55rem;
+        }
+
+        .category-header:first-of-type {
+            margin-top: 0.25rem;
+        }
+
+        .category-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .category-note {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #0f766e;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            padding: 0.1rem 0.5rem;
+            border-radius: 999px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.9rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: #334155;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .menu-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.6rem;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .menu-item.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .item-price {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .qty-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .qty-val {
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .summary-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border);
+            margin-top: 1rem;
+        }
+
+        .total-price {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.65rem 1.1rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.8rem;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .order-row {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+            background: #f8fafc;
+        }
+
+        .order-meta {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 540px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>🍜 Đặt Đồ Ăn Sáng</h1>
+                <p style="font-size: 0.88rem; opacity: 0.9;">Chọn món xong bấm copy gửi đơn hoặc thêm vào bảng tổng hợp</p>
+            </div>
+            <div class="deadline-badge" id="deadlineText">⏰ Chốt đơn: 08:00</div>
+        </header>
+
+        <div class="card">
+            <h2>1. Thông tin & Chọn món</h2>
+            <div class="form-row">
+                <div>
+                    <label for="buyerName">Tên của bạn *</label>
+                    <input type="text" id="buyerName" placeholder="VD: Minh Anh">
+                </div>
+                <div>
+                    <label for="buyerNote">Ghi chú (không hành, ít cay...)</label>
+                    <input type="text" id="buyerNote" placeholder="Bỏ trống nếu ăn bình thường">
+                </div>
+            </div>
+
+            <div id="menuContainer"></div>
+
+            <div class="summary-bar">
+                <div class="total-price">Tạm tính: <span id="currentTotal">0đ</span></div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-outline" id="copySingleBtn">📋 Copy đơn của tôi để gửi</button>
+                    <button class="btn btn-primary" id="addOrderBtn">+ Thêm vào bảng tổng hợp</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; gap: 0.5rem; flex-wrap: wrap;">
+                <h2 style="margin-bottom: 0;">2. Bảng tổng hợp đơn (<span id="orderCount">0</span> người)</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-outline" id="copyAllBtn">📋 Copy toàn bộ để đặt</button>
+                    <button class="btn btn-danger" id="clearAllBtn">Xoá hết</button>
+                </div>
+            </div>
+
+            <div class="order-list" id="orderList"></div>
+            <div class="summary-bar" id="grandTotalBar" style="display: none;">
+                <span style="font-weight: 600;">Tổng cộng cả nhóm:</span>
+                <span class="total-price" id="grandTotal">0đ</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Đã sao chép vào bộ nhớ tạm!</div>
+
+    <script>
+        // ===== CHỈNH GIỜ CHỐT & MENU Ở ĐÂY =====
+        const DEADLINE = "08:00";
+        const CATEGORY_NOTES = {
+            "Ăn vặt đồng giá": "Quán Lạc Rang"
+        };
+        const MENU = [
+            // Mì trộn & Mì đặc biệt
+            { id: 1, category: "Mì trộn & Mì đặc biệt", name: "Mì tóp mỡ", price: 19000 },
+            { id: 2, category: "Mì trộn & Mì đặc biệt", name: "Mì cá viên", price: 26000 },
+            { id: 3, category: "Mì trộn & Mì đặc biệt", name: "Mì trứng", price: 28000 },
+            { id: 4, category: "Mì trộn & Mì đặc biệt", name: "Mì trộn xúc xích", price: 28000 },
+            { id: 5, category: "Mì trộn & Mì đặc biệt", name: "Mì trộn thanh cua", price: 28000 },
+            { id: 6, category: "Mì trộn & Mì đặc biệt", name: "Mì trộn 2 trứng", price: 28000 },
+            { id: 7, category: "Mì trộn & Mì đặc biệt", name: "Mì full topping / Thập cẩm đặc biệt", price: 32000 },
+            { id: 8, category: "Mì trộn & Mì đặc biệt", name: "Mì xào trứng", price: 32000 },
+            { id: 9, category: "Mì trộn & Mì đặc biệt", name: "Mì Ý xúc xích", price: 32000 },
+            { id: 10, category: "Mì trộn & Mì đặc biệt", name: "Mì xào bò", price: 32000 },
+            { id: 11, category: "Mì trộn & Mì đặc biệt", name: "Mì xào bò trứng", price: 35000 },
+
+            // Ăn vặt đồng giá (Lạc Rang)
+            { id: 12, category: "Ăn vặt đồng giá", name: "Cá viên lộn xộn", price: 5000 },
+            { id: 13, category: "Ăn vặt đồng giá", name: "Tôm viên (3 viên)", price: 5000 },
+            { id: 14, category: "Ăn vặt đồng giá", name: "Cá viên (3 viên)", price: 5000 },
+            { id: 15, category: "Ăn vặt đồng giá", name: "Bò viên (3 viên)", price: 5000 },
+            { id: 16, category: "Ăn vặt đồng giá", name: "Mực viên (3 viên)", price: 5000 },
+            { id: 17, category: "Ăn vặt đồng giá", name: "Bánh bao cá hồi (3 viên)", price: 8000 },
+            { id: 18, category: "Ăn vặt đồng giá", name: "Ốc nhồi (3 viên)", price: 8000 },
+            { id: 19, category: "Ăn vặt đồng giá", name: "Thanh cua (3 viên)", price: 12000 },
+            { id: 20, category: "Ăn vặt đồng giá", name: "Đậu hũ phô mai (3 viên)", price: 12000 },
+            { id: 21, category: "Ăn vặt đồng giá", name: "Xúc xích", price: 12000 }
+        ];
+        // =======================================
+
+        document.getElementById("deadlineText").textContent = `⏰ Chốt đơn: ${DEADLINE}`;
+
+        let quantities = {};
+        let orders = JSON.parse(localStorage.getItem("classFoodOrders")) || [];
+
+        function formatMoney(num) {
+            return num.toLocaleString("vi-VN") + "đ";
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2200);
+        }
+
+        function formatItemLabel(item) {
+            const source = CATEGORY_NOTES[item.category];
+            return source ? `${item.qty}x ${item.name} [${source}]` : `${item.qty}x ${item.name}`;
+        }
+
+        function renderMenu() {
+            const container = document.getElementById("menuContainer");
+            const categories = [...new Set(MENU.map(m => m.category))];
+
+            container.innerHTML = categories.map(cat => {
+                const items = MENU.filter(m => m.category === cat);
+                const noteBadge = CATEGORY_NOTES[cat]
+                    ? `<span class="category-note">${CATEGORY_NOTES[cat]}</span>`
+                    : "";
+
+                const cardsHtml = items.map(item => {
+                    const qty = quantities[item.id] || 0;
+                    return `
+                        <div class="menu-item ${qty > 0 ? "selected" : ""}">
+                            <div>
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-price">${formatMoney(item.price)}</div>
+                            </div>
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                                <span class="qty-val">${qty}</span>
+                                <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="category-header">
+                        <span class="category-title">${cat}</span>
+                        ${noteBadge}
+                    </div>
+                    <div class="menu-grid">${cardsHtml}</div>
+                `;
+            }).join("");
+
+            const total = MENU.reduce((sum, item) => sum + (quantities[item.id] || 0) * item.price, 0);
+            document.getElementById("currentTotal").textContent = formatMoney(total);
+        }
+
+        function changeQty(id, delta) {
+            const next = (quantities[id] || 0) + delta;
+            quantities[id] = next < 0 ? 0 : next;
+            renderMenu();
+        }
+
+        function getCurrentSelection() {
+            const name = document.getElementById("buyerName").value.trim();
+            const note = document.getElementById("buyerNote").value.trim();
+            const items = MENU
+                .filter(m => (quantities[m.id] || 0) > 0)
+                .map(m => ({
+                    name: m.name,
+                    category: m.category,
+                    qty: quantities[m.id],
+                    subtotal: quantities[m.id] * m.price
+                }));
+
+            const total = items.reduce((s, i) => s + i.subtotal, 0);
+            return { name, note, items, total };
+        }
+
+        function formatSingleOrderText(order) {
+            const itemsText = order.items.map(formatItemLabel).join(", ");
+            const noteText = order.note ? ` (Ghi chú: ${order.note})` : "";
+            return `• ${order.name}: ${itemsText}${noteText} — ${formatMoney(order.total)}`;
+        }
+
+        document.getElementById("copySingleBtn").addEventListener("click", () => {
+            const current = getCurrentSelection();
+            if (!current.name) return alert("Bạn nhập tên trước nhé!");
+            if (!current.items.length) return alert("Bạn chưa chọn món nào!");
+
+            navigator.clipboard.writeText(formatSingleOrderText(current));
+            showToast("Đã copy đơn của bạn — dán gửi tin nhắn là xong!");
+        });
+
+        document.getElementById("addOrderBtn").addEventListener("click", () => {
+            const current = getCurrentSelection();
+            if (!current.name) return alert("Bạn nhập tên trước nhé!");
+            if (!current.items.length) return alert("Bạn chưa chọn món nào!");
+
+            orders.push({ id: Date.now(), ...current });
+            localStorage.setItem("classFoodOrders", JSON.stringify(orders));
+
+            quantities = {};
+            document.getElementById("buyerName").value = "";
+            document.getElementById("buyerNote").value = "";
+            renderMenu();
+            renderOrders();
+            showToast("Đã thêm vào bảng tổng hợp!");
+        });
+
+        function removeOrder(id) {
+            orders = orders.filter(o => o.id !== id);
+            localStorage.setItem("classFoodOrders", JSON.stringify(orders));
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const list = document.getElementById("orderList");
+            document.getElementById("orderCount").textContent = orders.length;
+
+            if (!orders.length) {
+                list.innerHTML = `<p class="order-meta">Chưa có đơn nào trong bảng tổng hợp.</p>`;
+                document.getElementById("grandTotalBar").style.display = "none";
+                return;
+            }
+
+            list.innerHTML = orders.map(o => {
+                const itemsText = o.items.map(formatItemLabel).join(", ");
+                return `
+                    <div class="order-row">
+                        <div>
+                            <strong>${o.name}</strong> — <span style="color: var(--primary); font-weight: 700;">${formatMoney(o.total)}</span>
+                            <div class="order-meta">${itemsText}${o.note ? ` • Ghi chú: ${o.note}` : ""}</div>
+                        </div>
+                        <button class="btn btn-danger" onclick="removeOrder(${o.id})">Xoá</button>
+                    </div>
+                `;
+            }).join("");
+
+            const grandTotal = orders.reduce((s, o) => s + o.total, 0);
+            document.getElementById("grandTotal").textContent = formatMoney(grandTotal);
+            document.getElementById("grandTotalBar").style.display = "flex";
+        }
+
+        document.getElementById("copyAllBtn").addEventListener("click", () => {
+            if (!orders.length) return alert("Chưa có đơn nào để copy!");
+            const lines = orders.map(formatSingleOrderText);
+            const grandTotal = orders.reduce((s, o) => s + o.total, 0);
+            const text = `DANH SÁCH ĐẶT ĐỒ ĂN SÁNG:\n${lines.join("\n")}\nTổng cộng: ${formatMoney(grandTotal)}`;
+            navigator.clipboard.writeText(text);
+            showToast("Đã copy toàn bộ danh sách chốt đơn!");
+        });
+
+        document.getElementById("clearAllBtn").addEventListener("click", () => {
+            if (!orders.length) return;
+            if (confirm("Xoá sạch danh sách hôm nay để chuẩn bị cho ngày mới?")) {
+                orders = [];
+                localStorage.removeItem("classFoodOrders");
+                renderOrders();
+            }
+        });
+
+        renderMenu();
+        renderOrders();
+    </script>
+</body>
+</html>
